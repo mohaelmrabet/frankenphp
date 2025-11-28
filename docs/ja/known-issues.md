@@ -7,7 +7,33 @@
 | 名前                                                                                                        | 理由                 | 代替手段                                                                                                             |
 | ----------------------------------------------------------------------------------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | [imap](https://www.php.net/manual/en/imap.installation.php)                                                 | スレッドセーフでない | [javanile/php-imap2](https://github.com/javanile/php-imap2), [webklex/php-imap](https://github.com/Webklex/php-imap) |
-| [newrelic](https://docs.newrelic.com/docs/apm/agents/php-agent/getting-started/introduction-new-relic-php/) | スレッドセーフでない | -                                                                                                                    |
+| [newrelic](https://docs.newrelic.com/docs/apm/agents/php-agent/getting-started/introduction-new-relic-php/) | スレッドセーフでない | [OpenTelemetry](#opentelemetryをnewrelicの代替として使用), [Datadog](https://docs.datadoghq.com/tracing/trace_collection/automatic_instrumentation/dd_libraries/php/) |
+
+### NewRelic互換性の詳細
+
+NewRelic PHPエージェントはFrankenPHPと互換性がありません。FrankenPHPが必要とするZTS（Zend Thread Safety）でコンパイルされたPHPビルドをサポートしていないためです。
+
+NewRelicは[ZTS/FrankenPHPサポートの追加に積極的に取り組んでいます](https://github.com/newrelic/newrelic-php-agent/issues/864)。チームによると、2026年初頭のリリースを目指しています。早期テストに参加したい場合は、cpearcey@newrelic.com までお問い合わせください。
+
+それまでの間、以下の代替手段をご検討ください：
+
+#### OpenTelemetryをNewRelicの代替として使用
+
+[OpenTelemetry](https://opentelemetry.io/)は、FrankenPHPで動作するベンダー中立のインストルメンテーションを提供します。OpenTelemetryデータをNewRelicや他のAPMバックエンドに送信できます。
+
+1. OpenTelemetry PHP拡張とSDKをインストール：
+
+```console
+composer require open-telemetry/sdk open-telemetry/exporter-otlp
+```
+
+2. お好みのバックエンド（NewRelic、Jaegerなど）にデータを送信するようにエクスポーターを設定します。
+
+NewRelic専用の場合は、[OpenTelemetry統合](https://docs.newrelic.com/docs/opentelemetry/get-started/opentelemetry-set-up-your-app/)を使用できます。
+
+#### Datadogを代替として使用
+
+[Datadog APM](https://docs.datadoghq.com/tracing/trace_collection/automatic_instrumentation/dd_libraries/php/)は、FrankenPHPとZTSコンパイルされたPHPをネイティブでサポートしています。
 
 ## バグのあるPHP拡張モジュール
 

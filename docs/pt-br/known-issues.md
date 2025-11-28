@@ -8,7 +8,33 @@ FrankenPHP:
 | Nome                                                                                                        | Motivo            | Alternativas                                                                                                         |
 | ----------------------------------------------------------------------------------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------- |
 | [imap](https://www.php.net/manual/pt_BR/imap.installation.php)                                              | Não é thread-safe | [javanile/php-imap2](https://github.com/javanile/php-imap2), [webklex/php-imap](https://github.com/Webklex/php-imap) |
-| [newrelic](https://docs.newrelic.com/docs/apm/agents/php-agent/getting-started/introduction-new-relic-php/) | Não é thread-safe | -                                                                                                                    |
+| [newrelic](https://docs.newrelic.com/docs/apm/agents/php-agent/getting-started/introduction-new-relic-php/) | Não é thread-safe | [OpenTelemetry](#opentelemetry-como-alternativa-ao-newrelic), [Datadog](https://docs.datadoghq.com/tracing/trace_collection/automatic_instrumentation/dd_libraries/php/) |
+
+### Detalhes de Compatibilidade com NewRelic
+
+O agente PHP do NewRelic não é compatível com o FrankenPHP porque não suporta compilações do PHP com ZTS (Zend Thread Safety), que o FrankenPHP requer.
+
+O NewRelic está [trabalhando ativamente](https://github.com/newrelic/newrelic-php-agent/issues/864) para adicionar suporte a ZTS/FrankenPHP. De acordo com a equipe deles, estão visando um lançamento no início de 2026. Você pode contatá-los em cpearcey@newrelic.com se estiver interessado em participar de testes antecipados.
+
+Enquanto isso, considere as seguintes alternativas:
+
+#### OpenTelemetry como Alternativa ao NewRelic
+
+[OpenTelemetry](https://opentelemetry.io/) fornece instrumentação independente de fornecedor que funciona com o FrankenPHP. Você pode enviar dados do OpenTelemetry para o NewRelic ou outros backends de APM.
+
+1. Instale a extensão PHP do OpenTelemetry e o SDK:
+
+```console
+composer require open-telemetry/sdk open-telemetry/exporter-otlp
+```
+
+2. Configure o exportador para enviar dados para seu backend preferido (NewRelic, Jaeger, etc.).
+
+Para o NewRelic especificamente, você pode usar a [integração OpenTelemetry](https://docs.newrelic.com/docs/opentelemetry/get-started/opentelemetry-set-up-your-app/).
+
+#### Datadog como Alternativa
+
+[Datadog APM](https://docs.datadoghq.com/tracing/trace_collection/automatic_instrumentation/dd_libraries/php/) suporta o FrankenPHP e PHP compilado com ZTS nativamente.
 
 ## Extensões PHP com falhas
 

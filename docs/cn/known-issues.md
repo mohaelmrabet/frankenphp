@@ -7,7 +7,33 @@
 | 名称                                                                                                        | 原因         | 替代方案                                                                                                             |
 | ----------------------------------------------------------------------------------------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------- |
 | [imap](https://www.php.net/manual/en/imap.installation.php)                                                 | 不安全的线程 | [javanile/php-imap2](https://github.com/javanile/php-imap2), [webklex/php-imap](https://github.com/Webklex/php-imap) |
-| [newrelic](https://docs.newrelic.com/docs/apm/agents/php-agent/getting-started/introduction-new-relic-php/) | 不安全的线程 | -                                                                                                                    |
+| [newrelic](https://docs.newrelic.com/docs/apm/agents/php-agent/getting-started/introduction-new-relic-php/) | 不安全的线程 | [OpenTelemetry](#opentelemetry-作为-newrelic-的替代方案), [Datadog](https://docs.datadoghq.com/tracing/trace_collection/automatic_instrumentation/dd_libraries/php/) |
+
+### NewRelic 兼容性详情
+
+NewRelic PHP 代理与 FrankenPHP 不兼容，因为它不支持使用 ZTS（Zend Thread Safety）编译的 PHP 构建，而这是 FrankenPHP 所必需的。
+
+NewRelic 正在[积极开发](https://github.com/newrelic/newrelic-php-agent/issues/864) ZTS/FrankenPHP 支持。根据他们的团队，他们计划在 2026 年初发布。如果您有兴趣参与早期测试，可以通过 cpearcey@newrelic.com 联系他们。
+
+在此期间，请考虑以下替代方案：
+
+#### OpenTelemetry 作为 NewRelic 的替代方案
+
+[OpenTelemetry](https://opentelemetry.io/) 提供与 FrankenPHP 兼容的供应商中立的仪表化。您可以将 OpenTelemetry 数据发送到 NewRelic 或其他 APM 后端。
+
+1. 安装 OpenTelemetry PHP 扩展和 SDK：
+
+```console
+composer require open-telemetry/sdk open-telemetry/exporter-otlp
+```
+
+2. 配置导出器以将数据发送到您首选的后端（NewRelic、Jaeger 等）。
+
+对于 NewRelic，您可以使用 [OpenTelemetry 集成](https://docs.newrelic.com/docs/opentelemetry/get-started/opentelemetry-set-up-your-app/)。
+
+#### Datadog 作为替代方案
+
+[Datadog APM](https://docs.datadoghq.com/tracing/trace_collection/automatic_instrumentation/dd_libraries/php/) 原生支持 FrankenPHP 和 ZTS 编译的 PHP。
 
 ## 有缺陷的 PHP 扩展
 
